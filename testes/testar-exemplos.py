@@ -106,6 +106,7 @@ def executar(cmd, exemplo, janelas):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--java", default="java", help="executável Java a usar nos testes")
     parser.add_argument(
         "--ambiente", action="store_true",
         help="também executa o teste que grava e apaga uma chave de teste no Dosvox.ini",
@@ -126,12 +127,16 @@ def main():
     if args.ambiente:
         exemplos.append(("testaambiente", "TestaAmbiente"))
 
+    java = [args.java, "-cp", str(BUILD / "java")]
+    executar(java + ["TestaJni"], "jni", janelas)
+    print("Java | JNI OK", flush=True)
+
     for nome, classe in exemplos:
         extra = [str(PYTHON / "olamundo.pro")] if nome == "testascript" else []
         comandos = {
             "Python": [sys.executable, str(PYTHON / f"{nome}.py")],
             "C": [str(BUILD / f"{nome}.exe")],
-            "Java": ["java", "--enable-native-access=ALL-UNNAMED", "-cp", str(BUILD / "java"), classe],
+            "Java": java + [classe],
         }
         for linguagem, cmd in comandos.items():
             executar(cmd + extra, nome, janelas)

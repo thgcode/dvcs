@@ -1,10 +1,11 @@
 import dvcs.Dvcs;
+import java.util.UUID;
 
 public class TestaAmbiente {
     public static void main(String[] args) {
         Dvcs.sintInic(0, "");
         String secao = "DVCS_EXEMPLOS";
-        String item = "dirdvcs_" + ProcessHandle.current().pid();
+        String item = "dirdvcs_" + UUID.randomUUID();
         try {
             Dvcs.sintWriteln("Teste das funções do ambiente");
             String diretorio = Dvcs.sintAmbiente("dvcs", "dirdvcs");

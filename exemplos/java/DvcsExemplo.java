@@ -4,7 +4,7 @@ public class DvcsExemplo {
     public static void main(String[] args) {
         System.out.println(Dvcs.scriptCalculaExpressao("2+3"));
         if (args.length > 0) {
-            var resultado = Dvcs.dvcsExecutaScript(args[0], mensagem -> {
+            Dvcs.ResultadoScript resultado = Dvcs.dvcsExecutaScript(args[0], mensagem -> {
                 System.out.println("Callback Java recebeu " + mensagem);
                 return "Java: " + mensagem;
             });

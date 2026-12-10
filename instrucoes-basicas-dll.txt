@@ -33,16 +33,24 @@ binários no mesmo diretório do módulo Python:
 
 Java
 
-O exemplo usa a API Foreign Function & Memory do JDK 22 ou posterior.
-Execute com um JDK de 64 bits:
+O binding usa JNI integrado à dvc.dll e funciona com Java 8 ou posterior
+de 64 bits. Para compilar o exemplo com JDK 9 ou posterior:
 
-    javac --release 22 -encoding UTF-8 -d build/win64/java bindings/java/dvcs/Dvcs.java exemplos/java/DvcsExemplo.java
-    java --enable-native-access=ALL-UNNAMED -cp build/win64/java DvcsExemplo
+    javac --release 8 -encoding UTF-8 -d build/win64/java bindings/java/dvcs/Dvcs.java exemplos/java/DvcsExemplo.java
+    java -cp build/win64/java DvcsExemplo
+
+Com javac 8, substitua --release 8 por -source 8 -target 8. No Java
+24 ou posterior, use --enable-native-access=ALL-UNNAMED antes de -cp
+para autorizar o acesso nativo no classpath.
 
 Chame os métodos diretamente, como em Dvcs.scriptCalculaExpressao("2+3").
 A classe Dvcs carrega dvc.dll na primeira chamada. Deixe a DLL dentro
 da pasta das classes ou ao lado dessa pasta. Ao distribuir um JAR, deixe
 a DLL junto do JAR.
+
+Para empacotar o binding, sem incluir os exemplos:
+
+    jar cf build/win64/dvcs.jar -C build/win64/java dvcs
 
 O único argumento opcional do exemplo é o caminho de um script ScriptVox.
 Se o script chama uma rotina remota, o exemplo responde pelo callback do Java.

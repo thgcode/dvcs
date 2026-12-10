@@ -1,7 +1,7 @@
 library dvc;
 
 uses
-  dvc_common, dvc_arq, dvc_crt, dvc_form, dvc_hora, dvc_script, dvc_win;
+  dvc_common, dvc_arq, dvc_crt, dvc_form, dvc_hora, dvc_script, dvc_win, dvc_jni;
 
 exports
   ApiVersion name 'dvcs_abi_version',
@@ -61,6 +61,7 @@ exports
   ApiFormValor name 'formValor',
   ApiScriptCalculaExpressao name 'scriptCalculaExpressao',
   ApiExecutaScript name 'executaScript',
-  ApiDvcsExecutaScript name 'dvcsExecutaScript';
+  ApiDvcsExecutaScript name 'dvcsExecutaScript',
+  JniOnLoad name 'JNI_OnLoad';
 
 end.
