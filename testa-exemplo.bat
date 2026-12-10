@@ -14,7 +14,7 @@ set "example=%~f1"
 set "example_dir=%~dp1"
 set "output=%~dp0build\win64"
 
-if not exist "%output%\_dvcs.pyd" goto no_build
+if not exist "%output%\dvc.dll" goto no_build
 if not exist "%output%\dvcs.py" goto no_build
 
 if defined PYTHONPATH (

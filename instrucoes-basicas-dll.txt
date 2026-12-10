@@ -1,18 +1,68 @@
-InstruÁıes b·sicas para usar o DVCS vers„o mÛdulo em um projeto
-1. Copie os arquivos dvcs.py e _dvcs.pyd para o diretÛrio do seu
-projeto.
+DVCS para Windows de 64 bits
 
-2. Para trazer as funÁıes do DVCS para o seu programa, use
-from dvcs import *
+Compila√ß√£o
 
-ou se preferir:
-import dvcs
+Instale o Free Pascal com os alvos i386-win32 e x86_64-win64.
+Execute na raiz do reposit√≥rio:
 
-mas dessa forma È necess·rio usar as funÁıes com dvcs. como prefixo.
+    git submodule update --init
+    build-win64.bat
 
-3. Para gerar execut·vel (exemplo com a ferramenta Pyinstaller):
-pyinstaller nomedoarquivo.py
-ou se quiser um execut·vel grande, mas tudo dentro dele:
-pyinstaller --onefile nomedoarquivo.py
+O build gera dvc.dll, dvsapi32.exe, dvcs.py e dvc.h em build\win64.
+A engine modular em src/engine exporta diretamente a ABI C.
+O arquivo src/c/dvc.def lista os s√≠mbolos p√∫blicos para gerar uma
+biblioteca de importa√ß√£o quando necess√°rio.
 
-ObservaÁ„o: certifique-se que na geraÁ„o do execut·vel, a ferramenta ir· incluir a biblioteca python3.dll, caso contr·rio o dvcs n„o ir· funcionar corretamente.
+Python
+
+O binding fica em bindings/python/dvcs.py. Distribua dvcs.py e dvc.dll
+juntos. Para usar vozes SAPI de 32 bits, distribua tamb√©m dvsapi32.exe
+no mesmo diret√≥rio da DLL.
+
+    from dvcs import scriptCalculaExpressao
+    print(scriptCalculaExpressao("2+3"))
+
+Para executar um exemplo do reposit√≥rio:
+
+    testa-exemplo.bat exemplos\python\testes-de-funcoes\testascript.py
+
+Com PyInstaller, inclua a DLL e, se necess√°rio, o auxiliar SAPI como
+bin√°rios no mesmo diret√≥rio do m√≥dulo Python:
+
+    pyinstaller --onefile --add-binary "build\win64\dvc.dll;." --add-binary "build\win64\dvsapi32.exe;." nomedoarquivo.py
+
+Java
+
+O exemplo usa a API Foreign Function & Memory do JDK 22 ou posterior.
+Execute com um JDK de 64 bits:
+
+    javac --release 22 -encoding UTF-8 -d build/win64/java bindings/java/dvcs/Dvcs.java exemplos/java/DvcsExemplo.java
+    java --enable-native-access=ALL-UNNAMED -cp build/win64/java DvcsExemplo
+
+Chame os m√©todos diretamente, como em Dvcs.scriptCalculaExpressao("2+3").
+A classe Dvcs carrega dvc.dll na primeira chamada. Deixe a DLL dentro
+da pasta das classes ou ao lado dessa pasta. Ao distribuir um JAR, deixe
+a DLL junto do JAR.
+
+O √∫nico argumento opcional do exemplo √© o caminho de um script ScriptVox.
+Se o script chama uma rotina remota, o exemplo responde pelo callback do Java.
+
+C
+
+Inclua dvc.h, vincule libdvc.dll.a e mantenha dvc.dll dispon√≠vel para
+o execut√°vel. Com Zig no PATH, por exemplo:
+
+    zig dlltool -m i386:x86-64 -d src/c/dvc.def -l build/win64/libdvc.dll.a
+    zig cc -target x86_64-windows-gnu -Ibuild/win64 exemplos/c/expressao.c build/win64/libdvc.dll.a -o build/win64/expressao.exe
+    build\win64\expressao.exe
+
+A interface de dvc.h usa UTF-8, inteiros de largura fixa e c√≥digos de
+status. Use dvcs_free para liberar strings retornadas pela DLL.
+Os nomes das fun√ß√µes s√£o os do manual em C, Java e Python. Na API C,
+formEdita retorna a tecla em um par√¢metro de sa√≠da. Use formContagem e
+formValor para consultar os campos.
+
+O DVTradutor mant√©m estado de console, voz e ScriptVox por processo.
+Fa√ßa as chamadas na mesma thread e inicialize a voz com sintInic
+para as rotinas que falam. Os scripts que usam essas rotinas tamb√©m
+precisam de inicializa√ß√£o da voz antes de executar.

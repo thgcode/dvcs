@@ -2,11 +2,11 @@ DVCS - Versão 0.2 Alfa - Manual de referência
 
 O que é?
 O DVCS é um módulo que possibilita ao Python
-se comunicar com as rotinas do Dosvox. Com isso, é possível criar aplicativos
+se comunicar com as rotinas do Dosvox por meio da biblioteca C do DVCS. Com isso, é possível criar aplicativos
 em Python para o Dosvox como se fossem os nativos escritos em Delphi.
 
 Modo de uso
-1. Copie os arquivos dvcs.py e _dvcs.pyd para o diretório do seu
+1. Copie os arquivos dvcs.py, dvc.dll e dvsapi32.exe para o diretório do seu
 projeto.
 
 2. Para trazer as funções do DVCS para o seu programa, use
@@ -143,7 +143,7 @@ leitorDeTela()
 Ativa o leitor de tela (usado na opção CONTROL + ALT + F9 na maioria dos
 programas).
 
-sintFalapont(comPontuacao: bool = False): bool?
+sintFalapont(comPontuacao: bool opcional): bool ou None
 Se usada sem argumentos, esta função retorna True se o sintetizador fala
 pontuação, ou False caso contrário. Se usada com um argumento, ela
 configura se o sintetizador deve falar pontuação.

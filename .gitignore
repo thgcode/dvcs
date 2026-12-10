@@ -1,3 +1,8 @@
+/build/
+__pycache__/
+*.pyc
+*.pyo
+*.class
 *.log
 *.pyd
 *.dll
