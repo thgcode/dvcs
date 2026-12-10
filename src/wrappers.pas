@@ -63,8 +63,11 @@ begin
 end;
 
 function converteStringparaOPython(s: string): pPyObject;
+var
+  utf8: UTF8String;
 begin
-  converteStringParaOPython := pyUnicode_fromString(@ansiToUTF8(s)[1]);
+  utf8 := UTF8Encode(UnicodeString(s));
+  converteStringParaOPython := PyUnicode_FromString(PAnsiChar(utf8));
 end;
 
 procedure registerAll;
@@ -78,7 +81,8 @@ begin
 
   with dvcs do
     begin
-      m_name := 'dvcs';
+      ob_refcnt := 1;
+      m_name := '_dvcs';
       m_doc := 'Módulo que contém as funções internas do tradutor do Dosvox';
       m_size := -1;
       m_methods := @metodos[0];

@@ -12,16 +12,27 @@ var funcaoExterna: pPyobject;
 
 function scriptRotinaExterna(s: string): string;
 
-var resultado, t: pPyObject;
+var resultado, t, texto: pPyObject;
+    utf8: PAnsiChar;
 begin
   scriptRotinaExterna := '';
   if (funcaoExterna <> nil) and (funcaoExterna <> Py_None) then
     begin
-      t := pyTuple_Pack(1, converteStringParaOPython(s));
+      texto := converteStringParaOPython(s);
+      if texto = nil then exit;
+      t := pyTuple_Pack(1, texto);
+      py_DecRef(texto);
       if t = nil then exit;
       resultado := pyObject_CallObject(funcaoExterna, t);
+      py_DecRef(t);
       if resultado = nil then exit;
-      scriptRotinaExterna := converteStringDoPython(pyUnicode_asUtf8String(resultado));
+      texto := pyUnicode_AsUTF8String(resultado);
+      py_DecRef(resultado);
+      if texto = nil then exit;
+      utf8 := pyBytes_AsString(texto);
+      if utf8 <> nil then
+        scriptRotinaExterna := converteStringDoPython(utf8);
+      py_DecRef(texto);
     end;
 end;
 
@@ -32,16 +43,33 @@ var nomeArq, rotulo, ultLinha: pAnsiChar;
   numUltLinha : integer;
   linha: string;
   res: resultado_script;
+  ultimoNumero, ultimoTexto, codigo: pPyObject;
+  funcao, funcaoAnterior: pPyObject;
 begin
   pyExecutaScript := nil;
-  if pyArg_ParseTuple(args, 'ssOis', @nomeArq, @rotulo, @funcaoExterna, @numUltLinha, @ultLinha) = 0
+  if pyArg_ParseTuple(args, 'ssOis', @nomeArq, @rotulo, @funcao, @numUltLinha, @ultLinha) = 0
     then exit;
   linha := converteStringDoPython(ultLinha);
-  py_IncRef(funcaoExterna);
-  res := dvScript.execScript(interp.loadScript(converteStringDoPython(nomeArq)),
-         converteStringDoPython(rotulo), false, numUltlinha, linha, @scriptRotinaExterna);
-  pyExecutaScript := py_buildValue('iOi', numUltLinha, converteStringParaOPython(ultLinha), res);
-  py_xDecRef(funcaoExterna);
+  funcaoAnterior := funcaoExterna;
+  funcaoExterna := funcao;
+  try
+    res := dvScript.execScript(interp.loadScript(converteStringDoPython(nomeArq)),
+           converteStringDoPython(rotulo), false, numUltLinha, linha, @scriptRotinaExterna);
+  finally
+    funcaoExterna := funcaoAnterior;
+  end;
+  if PyErr_Occurred <> nil then exit;
+  ultimoNumero := PyLong_FromLong(numUltLinha);
+  ultimoTexto := converteStringParaOPython(linha);
+  codigo := PyLong_FromLong(Ord(res));
+  try
+    if (ultimoNumero <> nil) and (ultimoTexto <> nil) and (codigo <> nil) then
+      pyExecutaScript := PyTuple_Pack(3, ultimoNumero, ultimoTexto, codigo);
+  finally
+    Py_XDecRef(ultimoNumero);
+    Py_XDecRef(ultimoTexto);
+    Py_XDecRef(codigo);
+  end;
 end;
 
 function pyScriptCalculaExpressao(self: pPyobject; args: pPyobject): pPyobject;

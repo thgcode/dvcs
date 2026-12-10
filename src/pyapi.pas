@@ -25,16 +25,17 @@ const
 type 
   c_long = LongInt;
   c_ulong = LongWord;
-  c_int  = longInt;
+  c_int  = LongInt;
+  Py_ssize_t = NativeInt;
 
   ppyTypeObject = ^pyTypeObject;
-  tPyObject = packed record
-    ob_refcnt: c_int;
+  tPyObject = record
+    ob_refcnt: Py_ssize_t;
     ob_type: ppyTypeObject;
   end;
   pPyObject = ^tPyobject;
 
-  PyMethodDef = packed record
+  PyMethodDef = record
     name : PAnsiChar;
     //Python function name
     meth : Pointer;
@@ -225,7 +226,7 @@ varargs;
 external PythonLib;
 //Note varargs allows us to simulate C variable number of arguments (...).
 
-function PyTuple_Pack(size: c_long): pPyObject;
+function PyTuple_Pack(size: Py_ssize_t): pPyObject;
 cdecl;
 varargs;
 external PythonLib;
@@ -245,13 +246,16 @@ function PyLong_FromUnsignedLong(aulong: c_ulong): pPyObject;
 cdecl;
 external PythonLib;
 
-function PyBytes_FromStringAndSize(astr: PAnsiChar; aSize: c_long): pPyObject;
+function PyBytes_FromStringAndSize(astr: PAnsiChar; aSize: Py_ssize_t): pPyObject;
 cdecl;
 external PythonLib;
 function PyUnicode_FromString(astr: PAnsiChar): pPyObject;
 cdecl;
 external PythonLib;
-function PyUnicode_AsUTF8String(astr: pPyobject): pChar;
+function PyUnicode_AsUTF8String(astr: pPyobject): pPyObject;
+cdecl;
+external PythonLib;
+function PyBytes_AsString(astr: pPyobject): PAnsiChar;
 cdecl;
 external PythonLib;
 
@@ -262,7 +266,7 @@ function PyDict_SetItem(dict: pPyobject; key: pPyobject; value: pPyObject): c_in
 cdecl;
 external PythonLib;
 
-function PyList_New(len: c_int): pPyObject;
+function PyList_New(len: Py_ssize_t): pPyObject;
 cdecl;
 external PythonLib;
 function PyList_Append(list: pPyobject; item: pPyobject): c_int;
@@ -272,25 +276,28 @@ function PySys_SetObject(objectName: pChar; toValue: pPyObject): c_int;
 cdecl;
 external PythonLib;
 
-procedure   Py_INCREF   ( op: pPyObject);
-procedure   Py_DECREF   ( op: pPyObject);
+procedure Py_INCREF(op: pPyObject);
+cdecl;
+external PythonLib name 'Py_IncRef';
+procedure Py_DECREF(op: pPyObject);
+cdecl;
+external PythonLib name 'Py_DecRef';
 procedure   Py_XINCREF  ( op: ppyObject);
 procedure   Py_XDECREF  ( op: pPyObject);
 
 type 
   pPyModuleDef = ^PyModuleDef;
-  PyModuleDef = packed record
-    ob_refcnt: c_int;
+  PyModuleDef = record
+    ob_refcnt: Py_ssize_t;
     ob_type: ppyTypeObject;
     m_init: pointer;
-    m_index: c_int;
+    m_index: Py_ssize_t;
     m_copy: pointer;
-    m_name: pChar;
-    m_doc: pChar;
-    m_size: c_int;
+    m_name: PAnsiChar;
+    m_doc: PAnsiChar;
+    m_size: Py_ssize_t;
     m_methods: pPyMethodDef;
     m_slots: pointer;
-    m_reload: pointer;
     m_traverseproc: pointer;
     m_clear: pointer;
     m_freefunc: pointer;
@@ -319,23 +326,6 @@ begin
   Py_False := getProcAddress(dll, '_Py_FalseStruct');
   Py_True := getProcAddress(dll, '_Py_TrueStruct');
   freeLibrary(dll);
-end;
-
-procedure Py_INCREF(op: PPyObject);
-begin
-  Inc(op^.ob_refcnt);
-end;
-
-procedure Py_DECREF(op: PPyObject);
-begin
-  with op^ do
-    begin
-      Dec(ob_refcnt);
-      if ob_refcnt = 0 then
-        begin
-          ob_type^.tp_dealloc(op);
-        end;
-    end;
 end;
 
 procedure Py_XINCREF(op: PPyObject);
