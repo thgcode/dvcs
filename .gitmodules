@@ -1,0 +1,4 @@
+[submodule "dvtradutor"]
+	path = dvtradutor
+	url = git@github.com:thgcode/dvtradutor.git
+	branch = feature/dv64
