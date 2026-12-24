@@ -1,1 +1,7 @@
+<<<<<<< HEAD
 __pycache__/
+=======
+*.log
+*.pyd
+*.dll
+>>>>>>> 5b849c1b506d0a8a0be2b9d4e130116ff8b5f62d

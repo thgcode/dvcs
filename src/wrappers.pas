@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 ﻿{ DVCS - Funções base para a criação dos wrappers }
+=======
+{ DVCS - Funções base para a criação dos wrappers }
+>>>>>>> 5b849c1b506d0a8a0be2b9d4e130116ff8b5f62d
 { em Novembro/2017 }
 
 unit wrappers;
@@ -7,7 +11,11 @@ interface
 
 uses pyapi;
 
+<<<<<<< HEAD
 type
+=======
+type 
+>>>>>>> 5b849c1b506d0a8a0be2b9d4e130116ff8b5f62d
   tfuncaoString = procedure (s: string);
 
 var dvcs: pyModuleDef;
@@ -23,9 +31,15 @@ procedure copiaFuncoes(funcs: pPyMethodDef);
 
 implementation
 
+<<<<<<< HEAD
 uses wrapdvcrt, wrapdvform, wrapdvhora, wrapdvwin, wrapdvsapi, sysutils;
 
 const
+=======
+uses wrapdvarq, wrapdvcrt, wrapdvform, wrapdvhora, wrapdvscript, wrapdvwin, sysutils;
+
+const 
+>>>>>>> 5b849c1b506d0a8a0be2b9d4e130116ff8b5f62d
   MAX_FUNCOES = 100;
 
 var cont: integer;
@@ -63,6 +77,7 @@ begin
 end;
 
 function converteStringparaOPython(s: string): pPyObject;
+<<<<<<< HEAD
 var
   u: string;
 begin
@@ -73,14 +88,26 @@ begin
     natural da leitura de lista (que termina com uma linha vazia). }
   u := ansiToUTF8(s);
   converteStringParaOPython := pyUnicode_fromString(PChar(u));
+=======
+begin
+  converteStringParaOPython := pyUnicode_fromString(@ansiToUTF8(s)[1]);
+>>>>>>> 5b849c1b506d0a8a0be2b9d4e130116ff8b5f62d
 end;
 
 procedure registerAll;
 begin
+<<<<<<< HEAD
   wrapdvCrt.register;
   wrapDvForm.register;
   wrapDvHora.register;
 wrapdvsapi.register
+=======
+  wrapdvarq.register;
+  wrapdvCrt.register;
+  wrapDvForm.register;
+  wrapDvHora.register;
+  wrapDvScript.register;
+>>>>>>> 5b849c1b506d0a8a0be2b9d4e130116ff8b5f62d
   wrapdvWin.register;
 
   with dvcs do

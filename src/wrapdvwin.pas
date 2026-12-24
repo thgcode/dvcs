@@ -101,6 +101,7 @@ function pySintInic(self: pPyObject; args: pPyObject): pPyObject;
 cdecl;
 
 var veloc: integer;
+<<<<<<< HEAD
   dirSons, arquivoConfig: pAnsiChar;
 begin
   pySintInic := nil;
@@ -110,6 +111,15 @@ begin
     begin
       sintInic(veloc, converteStringDoPython(dirSons),
         converteStringDoPython(arquivoConfig));
+=======
+  dirSons: pAnsiChar;
+begin
+  pySintInic := nil;
+  if pyArg_ParseTuple(args, 'is', @veloc, @dirSons) = 0 then exit;
+  if not iniciou then
+    begin
+      sintInic(veloc, converteStringDoPython(dirSons));
+>>>>>>> 5b849c1b506d0a8a0be2b9d4e130116ff8b5f62d
       iniciou := true;
     end;
   py_IncRef(Py_None);
