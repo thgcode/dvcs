@@ -1,0 +1,81 @@
+Patch de diagnóstico sugerido para dvcrt.pas
+=============================================
+
+1) No topo do arquivo (implementation), adicione um utilitário de log:
+
+procedure logDvcs(s: string);
+var f: text;
+begin
+  assign(f, 'C:\dvcs_debug.log');
+  if fileexists('C:\dvcs_debug.log') then append(f) else rewrite(f);
+  writeln(f, s);
+  close(f);
+end;
+
+2) Em WindowCreate, logue início e fim:
+
+procedure WindowCreate;
+begin
+  logDvcs('WindowCreate: inicio');
+  Created := True;
+  GetMem(ScreenBuffer, ScreenSize.X * ScreenSize.Y);
+  FillChar(ScreenBuffer^, ScreenSize.X * ScreenSize.Y, ' ');
+  GetMem(AttribBuffer, ScreenSize.X * ScreenSize.Y);
+  FillChar(AttribBuffer^, ScreenSize.X * ScreenSize.Y, textAttr);
+  with currentWindow do
+      begin
+          left := 0;  right  := ScreenSize.X-1;
+          top  := 0;  bottom := ScreenSize.Y-1;
+      end;
+  logDvcs('WindowCreate: fim (buffers alocados)');
+end;
+
+3) Em InitWinCrt, logue cada etapa:
+
+procedure InitWinCrt;
+var
+    Metrics: TTextMetric;
+begin
+  if not Created then
+  begin
+    logDvcs('InitWinCrt: comecou, Created=False');
+    dosvoxSelection;
+    logDvcs('InitWinCrt: dosvoxSelection ok');
+
+    DC := getDC (0);
+    SaveFont := SelectObject(DC, fontHandle);
+    GetTextMetrics(DC, Metrics);
+    SelectObject(DC, SaveFont);
+    releaseDC (0, DC);
+    logDvcs('InitWinCrt: metrics ok');
+
+    WindowSize.x := Metrics.tmAveCharWidth * ScreenSize.X + GetSystemMetrics(sm_CXFrame) * 2;
+    WindowSize.y := (Metrics.tmHeight + Metrics.tmExternalLeading) * ScreenSize.Y +
+                    GetSystemMetrics(sm_CYFrame) * 2 + GetSystemMetrics(sm_CYCaption);
+    leftMargin := Metrics.tmOverhang;
+
+    CrtWindow := CreateWindowA(
+        CrtClass.lpszClassName,
+        WindowTitle,
+        windowDefMode,
+        WindowOrg.X, WindowOrg.Y,
+        WindowSize.X, WindowSize.Y,
+        0, 0, HInstance, nil);
+
+    logDvcs('InitWinCrt: CreateWindowA retornou handle=' + intToStr(CrtWindow) +
+            ' GetLastError=' + intToStr(GetLastError));
+
+    if maximize then
+        ShowWindow(CrtWindow, SW_MAXIMIZE)
+    else
+        ShowWindow(CrtWindow, SW_SHOW);
+    UpdateWindow(CrtWindow);
+    logDvcs('InitWinCrt: ShowWindow/UpdateWindow ok');
+
+    brailleChangeMode (brailleMode);
+    logDvcs('InitWinCrt: brailleChangeMode ok');
+
+    dvBrlCliente.connectBrlServer;
+    logDvcs('InitWinCrt: connectBrlServer ok (FIM)');
+  end;
+end;

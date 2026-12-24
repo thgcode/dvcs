@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CONFIG>
+  <Compiler Value="C:\lazarus\fpc\3.2.2\bin\i386-win32\fpc.exe" Date="1556502949"/>
+  <Params Value="-MObjFPC -Scghi -O1 -g -gl -l -vewnhibq &quot;-FuG:\Meu Drive\fontes\fontes2\_dvcs\&quot; &quot;-FUG:\Meu Drive\fontes\fontes2\_dvcs\lib\i386-win32\&quot; &quot;-FEG:\Meu Drive\fontes\fontes2\_dvcs\&quot; &quot;-oG:\Meu Drive\fontes\fontes2\_dvcs\_dvcs.dll&quot; _dvcs.dpr"/>
+  <Complete Value="False"/>
+</CONFIG>
